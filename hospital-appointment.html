@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医院预约系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0ea5e9',
+                        secondary: '#06b6d4',
+                        success: '#10b981',
+                        danger: '#ef4444',
+                        warning: '#f59e0b',
+                        light: '#f8fafc',
+                        dark: '#1e293b'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .shadow-soft {
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            }
+            .transition-custom {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark min-h-screen">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-soft sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fa fa-heartbeat text-primary text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-dark">健康医院预约系统</span>
+                    </div>
+                </div>
+                <div class="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-8">
+                    <a href="#appointment-form" class="text-gray-700 hover:text-primary px-3 py-2 text-sm font-medium transition-custom">预约挂号</a>
+                    <a href="#appointments-list" class="text-gray-700 hover:text-primary px-3 py-2 text-sm font-medium transition-custom">我的预约</a>
+                    <a href="#contact" class="text-gray-700 hover:text-primary px-3 py-2 text-sm font-medium transition-custom">联系我们</a>
+                </div>
+                <div class="-mr-2 flex items-center sm:hidden">
+                    <button type="button" id="mobile-menu-btn" class="inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 focus:outline-none" aria-expanded="false">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="sm:hidden hidden" id="mobile-menu">
+            <div class="pt-2 pb-3 space-y-1">
+                <a href="#appointment-form" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">预约挂号</a>
+                <a href="#appointments-list" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">我的预约</a>
+                <a href="#contact" class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50">联系我们</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Hero 区域 -->
+        <section class="text-center mb-12">
+            <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-dark mb-4">
+                便捷的<span class="text-primary">在线预约</span>服务
+            </h1>
+            <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+                无需排队，轻松预约专家门诊。我们致力于为您提供最优质的医疗服务体验。
+            </p>
+        </section>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- 预约表单 -->
+            <section id="appointment-form" class="bg-white rounded-2xl shadow-soft p-6 md:p-8">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mr-4">
+                        <i class="fa fa-calendar-plus-o text-primary text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-dark">预约挂号</h2>
+                        <p class="text-gray-500 text-sm">请填写以下信息完成预约</p>
+                    </div>
+                </div>
+
+                <form id="appointmentForm" class="space-y-5">
+                    <div>
+                        <label for="patientName" class="block text-sm font-medium text-gray-700 mb-1">
+                            <i class="fa fa-user mr-1 text-gray-400"></i>患者姓名 *
+                        </label>
+                        <input type="text" id="patientName" name="patientName" 
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none transition-custom"
+                            placeholder="请输入您的真实姓名"
+                            aria-describedby="patientNameError"
+                            required>
+                        <p id="patientNameError" class="mt-1 text-sm text-danger hidden" role="alert"></p>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">
+                                <i class="fa fa-phone mr-1 text-gray-400"></i>联系电话 *
+                            </label>
+                            <input type="tel" id="phone" name="phone" 
+                                class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none transition-custom"
+                                placeholder="请输入手机号码"
+                                aria-describedby="phoneError"
+                                required>
+                            <p id="phoneError" class="mt-1 text-sm text-danger hidden" role="alert"></p>
+                        </div>
+
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+                                <i class="fa fa-envelope mr-1 text-gray-400"></i>电子邮箱
+                            </label>
+                            <input type="email" id="email" name="email" 
+                                class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none transition-custom"
+                                placeholder="请输入邮箱地址"
+                                aria-describedby="emailError">
+                            <p id="emailError" class="mt-1 text-sm text-danger hidden" role="alert"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="department" class="block text-sm font-medium text-gray-700 mb-1">
+                                <i class="fa fa-hospital-o mr-1 text-gray-400"></i>选择科室 *
+                            </label>
+                            <select id="department" name="department" 
+                                class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none transition-custom appearance-none bg-white"
+                                aria-describedby="departmentError"
+                                required>
+                                <option value="">请选择科室</option>
+                                <option value="内科">内科</option>
+                                <option value="外科">外科</option>
+                                <option value="儿科">儿科</option>
+                                <option value="妇科">妇科</option>
+                                <option value="皮肤科">皮肤科</option>
+                                <option value="眼科">眼科</option>
+                                <option value="口腔科">口腔科</option>
+                                <option value="骨科">骨科</option>
+                            </select>
+                            <p id="departmentError" class="mt-1 text-sm text-danger hidden" role="alert"></p>
+                        </div>
+
+                        <div>
+                            <label for="doctor" class="block text-sm font-medium text-gray-700 mb-1">
+                                <i class="fa fa-user-md mr-1 text-gray-400"></i>选择医生 *
+                            </label>
+                            <select id="doctor" name="doctor" 
+                                class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none transition-custom appearance-none bg-white"
+                                aria-describedby="doctorError"
+                                required>
+                                <option value="">请先选择科室</option>
+                            </select>
+                            <p id="doctorError" class="mt-1 text-sm text-danger hidden" role="alert"></p>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="appointmentDate" class="block text-sm font-medium text-gray-700 mb-1">
+                                <i class="fa fa-calendar mr-1 text-gray-400"></i>预约日期 *
+                            </label>
+                            <input type="date" id="appointmentDate" name="appointmentDate" 
+                                class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none transition-custom"
+                                aria-describedby="dateError"
+                                required>
+                            <p id="dateError" class="mt-1 text-sm text-danger hidden" role="alert"></p>
+                        </div>
+
+                        <div>
+                            <label for="appointmentTime" class="block text-sm font-medium text-gray-700 mb-1">
+                                <i class="fa fa-clock-o mr-1 text-gray-400"></i>预约时间 *
+                            </label>
+                            <select id="appointmentTime" name="appointmentTime" 
+                                class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none transition-custom appearance-none bg-white"
+                                aria-describedby="timeError"
+                                required>
+                                <option value="">请选择时间</option>
+                                <option value="08:00">08:00 - 08:30</option>
+                                <option value="08:30">08:30 - 09:00</option>
+                                <option value="09:00">09:00 - 09:30</option>
+                                <option value="09:30">09:30 - 10:00</option>
+                                <option value="10:00">10:00 - 10:30</option>
+                                <option value="10:30">10:30 - 11:00</option>
+                                <option value="14:00">14:00 - 14:30</option>
+                                <option value="14:30">14:30 - 15:00</option>
+                                <option value="15:00">15:00 - 15:30</option>
+                                <option value="15:30">15:30 - 16:00</option>
+                                <option value="16:00">16:00 - 16:30</option>
+                                <option value="16:30">16:30 - 17:00</option>
+                            </select>
+                            <p id="timeError" class="mt-1 text-sm text-danger hidden" role="alert"></p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="symptoms" class="block text-sm font-medium text-gray-700 mb-1">
+                            <i class="fa fa-stethoscope mr-1 text-gray-400"></i>症状描述
+                        </label>
+                        <textarea id="symptoms" name="symptoms" rows="3" 
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none transition-custom resize-none"
+                            placeholder="请简要描述您的症状，有助于医生提前了解您的情况"></textarea>
+                    </div>
+
+                    <div class="flex items-start">
+                        <input type="checkbox" id="agreement" name="agreement" 
+                            class="mt-1 mr-2 w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
+                            aria-describedby="agreementError">
+                        <label for="agreement" class="text-sm text-gray-600">
+                            我已阅读并同意<a href="#" class="text-primary hover:underline">预约须知</a>和<a href="#" class="text-primary hover:underline">隐私政策</a>
+                        </label>
+                    </div>
+                    <p id="agreementError" class="text-sm text-danger hidden" role="alert"></p>
+
+                    <button type="submit" id="submitBtn"
+                        class="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white font-semibold py-3 px-6 rounded-xl transition-custom transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center">
+                        <i class="fa fa-check-circle mr-2"></i>
+                        <span>确认预约</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- 预约列表 -->
+            <section id="appointments-list" class="bg-white rounded-2xl shadow-soft p-6 md:p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-success/10 rounded-xl flex items-center justify-center mr-4">
+                            <i class="fa fa-list-alt text-success text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-dark">我的预约</h2>
+                            <p class="text-gray-500 text-sm">共 <span id="appointmentCount">0</span> 个预约</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 搜索和筛选 -->
+                <div class="mb-6">
+                    <div class="relative">
+                        <input type="text" id="searchAppointments" 
+                            class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl input-focus outline-none transition-custom"
+                            placeholder="搜索预约记录...">
+                        <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- 预约列表容器 -->
+                <div id="appointmentsContainer" class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                    <!-- 空状态 -->
+                    <div id="emptyState" class="text-center py-12">
+                        <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa fa-calendar-o text-gray-400 text-3xl"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-700 mb-2">暂无预约记录</h3>
+                        <p class="text-gray-500 text-sm">填写左侧表单完成您的第一次预约</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 修改预约模态框 -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"></div>
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+            <div class="flex min-h-full items-center justify-center p-4">
+                <div class="relative transform overflow-hidden rounded-2xl bg-white shadow-soft transition-all w-full max-w-md">
+                    <div class="bg-white p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 id="modal-title" class="text-xl font-bold text-dark">修改预约</h3>
+                            <button type="button" id="closeModal" class="text-gray-400 hover:text-gray-600 transition-custom">
+                                <i class="fa fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <form id="editForm" class="space-y-4">
+                            <input type="hidden" id="editAppointmentId">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">患者姓名</label>
+                                <input type="text" id="editPatientName" 
+                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">预约日期</label>
+                                    <input type="date" id="editAppointmentDate" 
+                                        class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">预约时间</label>
+                                    <select id="editAppointmentTime" 
+                                        class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none">
+                                        <option value="08:00">08:00 - 08:30</option>
+                                        <option value="08:30">08:30 - 09:00</option>
+                                        <option value="09:00">09:00 - 09:30</option>
+                                        <option value="09:30">09:30 - 10:00</option>
+                                        <option value="10:00">10:00 - 10:30</option>
+                                        <option value="10:30">10:30 - 11:00</option>
+                                        <option value="14:00">14:00 - 14:30</option>
+                                        <option value="14:30">14:30 - 15:00</option>
+                                        <option value="15:00">15:00 - 15:30</option>
+                                        <option value="15:30">15:30 - 16:00</option>
+                                        <option value="16:00">16:00 - 16:30</option>
+                                        <option value="16:30">16:30 - 17:00</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">科室</label>
+                                <select id="editDepartment" 
+                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl input-focus outline-none">
+                                    <option value="内科">内科</option>
+                                    <option value="外科">外科</option>
+                                    <option value="儿科">儿科</option>
+                                    <option value="妇科">妇科</option>
+                                    <option value="皮肤科">皮肤科</option>
+                                    <option value="眼科">眼科</option>
+                                    <option value="口腔科">口腔科</option>
+                                    <option value="骨科">骨科</option>
+                                </select>
+                            </div>
+                            <div class="flex space-x-3 pt-4">
+                                <button type="button" id="cancelEdit" 
+                                    class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-3 px-4 rounded-xl transition-custom">
+                                    取消
+                                </button>
+                                <button type="submit" 
+                                    class="flex-1 bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-xl transition-custom">
+                                    保存修改
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="toast" class="fixed top-20 right-4 z-50 transform translate-x-full transition-transform duration-300">
+        <div class="bg-white rounded-xl shadow-soft p-4 flex items-center space-x-3 max-w-sm">
+            <div id="toastIcon" class="w-10 h-10 rounded-full flex items-center justify-center"></div>
+            <div>
+                <p id="toastTitle" class="font-semibold text-dark"></p>
+                <p id="toastMessage" class="text-sm text-gray-500"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer id="contact" class="bg-dark text-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fa fa-heartbeat text-primary text-2xl mr-2"></i>
+                        <span class="text-xl font-bold">健康医院</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">
+                        致力于为每一位患者提供优质、便捷的医疗服务。健康生活，从预约开始。
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">联系方式</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li class="flex items-center"><i class="fa fa-phone mr-2 text-primary"></i> 400-123-4567</li>
+                        <li class="flex items-center"><i class="fa fa-envelope mr-2 text-primary"></i> service@hospital.com</li>
+                        <li class="flex items-center"><i class="fa fa-map-marker mr-2 text-primary"></i> 北京市朝阳区健康大道100号</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">服务时间</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li>周一至周五: 08:00 - 17:00</li>
+                        <li>周六: 08:00 - 12:00</li>
+                        <li>周日: 急诊服务</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2024 健康医院预约系统. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const doctors = {
+            '内科': ['张医生', '李医生', '王主任'],
+            '外科': ['刘医生', '陈主任', '赵医生'],
+            '儿科': ['孙医生', '周医生'],
+            '妇科': ['吴医生', '郑主任'],
+            '皮肤科': ['冯医生', '杨医生'],
+            '眼科': ['黄医生', '朱主任'],
+            '口腔科': ['秦医生', '尤医生'],
+            '骨科': ['许医生', '何主任']
+        };
+
+        let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+
+        const departmentSelect = document.getElementById('department');
+        const doctorSelect = document.getElementById('doctor');
+        const appointmentForm = document.getElementById('appointmentForm');
+        const appointmentsContainer = document.getElementById('appointmentsContainer');
+        const appointmentCount = document.getElementById('appointmentCount');
+        const emptyState = document.getElementById('emptyState');
+        const editModal = document.getElementById('editModal');
+        const editForm = document.getElementById('editForm');
+        const searchInput = document.getElementById('searchAppointments');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('appointmentDate').min = today;
+            document.getElementById('editAppointmentDate').min = today;
+            renderAppointments();
+        });
+
+        mobileMenuBtn.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        departmentSelect.addEventListener('change', function() {
+            const dept = this.value;
+            doctorSelect.innerHTML = '<option value="">请选择医生</option>';
+            
+            if (dept && doctors[dept]) {
+                doctors[dept].forEach(doctor => {
+                    const option = document.createElement('option');
+                    option.value = doctor;
+                    option.textContent = doctor;
+                    doctorSelect.appendChild(option);
+                });
+            }
+        });
+
+        function validateForm() {
+            let isValid = true;
+            
+            const fields = [
+                { id: 'patientName', errorId: 'patientNameError', message: '请输入患者姓名', validate: v => v.trim().length >= 2 },
+                { id: 'phone', errorId: 'phoneError', message: '请输入有效的手机号码', validate: v => /^1[3-9]\d{9}$/.test(v) },
+                { id: 'email', errorId: 'emailError', message: '请输入有效的邮箱地址', validate: v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+                { id: 'department', errorId: 'departmentError', message: '请选择科室', validate: v => v },
+                { id: 'doctor', errorId: 'doctorError', message: '请选择医生', validate: v => v },
+                { id: 'appointmentDate', errorId: 'dateError', message: '请选择预约日期', validate: v => v },
+                { id: 'appointmentTime', errorId: 'timeError', message: '请选择预约时间', validate: v => v }
+            ];
+
+            fields.forEach(field => {
+                const input = document.getElementById(field.id);
+                const error = document.getElementById(field.errorId);
+                
+                if (!field.validate(input.value)) {
+                    error.textContent = field.message;
+                    error.classList.remove('hidden');
+                    input.classList.add('border-danger');
+                    input.classList.remove('border-gray-200');
+                    isValid = false;
+                } else {
+                    error.classList.add('hidden');
+                    input.classList.remove('border-danger');
+                    input.classList.add('border-gray-200');
+                }
+            });
+
+            const agreement = document.getElementById('agreement');
+            const agreementError = document.getElementById('agreementError');
+            if (!agreement.checked) {
+                agreementError.textContent = '请阅读并同意预约须知';
+                agreementError.classList.remove('hidden');
+                isValid = false;
+            } else {
+                agreementError.classList.add('hidden');
+            }
+
+            return isValid;
+        }
+
+        appointmentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                showToast('error', '验证失败', '请检查并完善表单信息');
+                return;
+            }
+
+            const formData = {
+                id: Date.now().toString(),
+                patientName: document.getElementById('patientName').value,
+                phone: document.getElementById('phone').value,
+                email: document.getElementById('email').value,
+                department: document.getElementById('department').value,
+                doctor: document.getElementById('doctor').value,
+                appointmentDate: document.getElementById('appointmentDate').value,
+                appointmentTime: document.getElementById('appointmentTime').value,
+                symptoms: document.getElementById('symptoms').value,
+                status: '已确认',
+                createdAt: new Date().toISOString()
+            };
+
+            appointments.push(formData);
+            saveAppointments();
+            renderAppointments();
+            appointmentForm.reset();
+            showToast('success', '预约成功', '您的预约已成功提交');
+        });
+
+        function saveAppointments() {
+            localStorage.setItem('appointments', JSON.stringify(appointments));
+        }
+
+        function renderAppointments(searchTerm = '') {
+            const filtered = appointments.filter(apt => 
+                apt.patientName.includes(searchTerm) || 
+                apt.department.includes(searchTerm) ||
+                apt.doctor.includes(searchTerm)
+            );
+
+            appointmentCount.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                appointmentsContainer.innerHTML = '';
+                appointmentsContainer.appendChild(emptyState);
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            
+            appointmentsContainer.innerHTML = filtered.map(apt => `
+                <div class="border border-gray-100 rounded-xl p-4 hover:shadow-soft transition-custom bg-gray-50/50">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="font-semibold text-dark">${apt.patientName}</h3>
+                            <span class="inline-block px-2 py-0.5 text-xs rounded-full ${apt.status === '已确认' ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'}">${apt.status}</span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="editAppointment('${apt.id}')" class="p-2 text-primary hover:bg-primary/10 rounded-lg transition-custom" aria-label="修改预约">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            <button onclick="cancelAppointment('${apt.id}')" class="p-2 text-danger hover:bg-danger/10 rounded-lg transition-custom" aria-label="取消预约">
+                                <i class="fa fa-trash-o"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div class="flex items-center text-gray-600">
+                            <i class="fa fa-hospital-o w-5 text-gray-400"></i>
+                            <span>${apt.department}</span>
+                        </div>
+                        <div class="flex items-center text-gray-600">
+                            <i class="fa fa-user-md w-5 text-gray-400"></i>
+                            <span>${apt.doctor}</span>
+                        </div>
+                        <div class="flex items-center text-gray-600">
+                            <i class="fa fa-calendar w-5 text-gray-400"></i>
+                            <span>${apt.appointmentDate}</span>
+                        </div>
+                        <div class="flex items-center text-gray-600">
+                            <i class="fa fa-clock-o w-5 text-gray-400"></i>
+                            <span>${apt.appointmentTime}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        searchInput.addEventListener('input', function() {
+            renderAppointments(this.value);
+        });
+
+        function cancelAppointment(id) {
+            if (confirm('确定要取消这个预约吗？')) {
+                appointments = appointments.filter(apt => apt.id !== id);
+                saveAppointments();
+                renderAppointments();
+                showToast('info', '已取消', '预约已成功取消');
+            }
+        }
+
+        function editAppointment(id) {
+            const apt = appointments.find(a => a.id === id);
+            if (!apt) return;
+
+            document.getElementById('editAppointmentId').value = apt.id;
+            document.getElementById('editPatientName').value = apt.patientName;
+            document.getElementById('editAppointmentDate').value = apt.appointmentDate;
+            document.getElementById('editAppointmentTime').value = apt.appointmentTime;
+            document.getElementById('editDepartment').value = apt.department;
+
+            editModal.classList.remove('hidden');
+        }
+
+        document.getElementById('closeModal').addEventListener('click', closeEditModal);
+        document.getElementById('cancelEdit').addEventListener('click', closeEditModal);
+
+        function closeEditModal() {
+            editModal.classList.add('hidden');
+        }
+
+        editForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('editAppointmentId').value;
+            const index = appointments.findIndex(apt => apt.id === id);
+            
+            if (index !== -1) {
+                appointments[index].patientName = document.getElementById('editPatientName').value;
+                appointments[index].appointmentDate = document.getElementById('editAppointmentDate').value;
+                appointments[index].appointmentTime = document.getElementById('editAppointmentTime').value;
+                appointments[index].department = document.getElementById('editDepartment').value;
+                
+                saveAppointments();
+                renderAppointments();
+                closeEditModal();
+                showToast('success', '修改成功', '预约信息已更新');
+            }
+        });
+
+        function showToast(type, title, message) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const titleEl = document.getElementById('toastTitle');
+            const messageEl = document.getElementById('toastMessage');
+
+            const icons = {
+                success: { bg: 'bg-success/10', color: 'text-success', icon: 'fa-check-circle' },
+                error: { bg: 'bg-danger/10', color: 'text-danger', icon: 'fa-exclamation-circle' },
+                info: { bg: 'bg-primary/10', color: 'text-primary', icon: 'fa-info-circle' },
+                warning: { bg: 'bg-warning/10', color: 'text-warning', icon: 'fa-exclamation-triangle' }
+            };
+
+            const style = icons[type] || icons.info;
+            icon.className = `w-10 h-10 rounded-full flex items-center justify-center ${style.bg}`;
+            icon.innerHTML = `<i class="fa ${style.icon} ${style.color}"></i>`;
+            titleEl.textContent = title;
+            messageEl.textContent = message;
+
+            toast.classList.remove('translate-x-full');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        const inputs = appointmentForm.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                const fieldMap = {
+                    patientName: { errorId: 'patientNameError', message: '姓名至少需要2个字符', validate: v => v.trim().length >= 2 },
+                    phone: { errorId: 'phoneError', message: '请输入有效的手机号码', validate: v => /^1[3-9]\d{9}$/.test(v) }
+                };
+                
+                if (fieldMap[this.id] && this.value) {
+                    const field = fieldMap[this.id];
+                    const error = document.getElementById(field.errorId);
+                    
+                    if (!field.validate(this.value)) {
+                        error.textContent = field.message;
+                        error.classList.remove('hidden');
+                        this.classList.add('border-danger');
+                    } else {
+                        error.classList.add('hidden');
+                        this.classList.remove('border-danger');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
